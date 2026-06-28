@@ -1,0 +1,79 @@
+# RuoYi-Python 局域网开发环境 (Mac 端)
+#
+# 启动 MySQL 8 和 Redis 7,允许局域网内的 Windows 开发机连接。
+# 在 Mac 上运行: docker compose up -d
+# 停止: docker compose down
+# 查看日志: docker compose logs -f
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ruoyi-mysql
+    restart: unless-stopped
+    # 监听所有网卡,允许局域网访问
+    ports:
+      - "0.0.0.0:3306:3306"
+    environment:
+      # root 密码 —— 局域网用,简单密码即可,生产环境务必改复杂
+      MYSQL_ROOT_PASSWORD: ruoyi@123
+      MYSQL_DATABASE: ruoyi_python
+      # 时区
+      TZ: Asia/Shanghai
+      # 字符集
+      LANG: C.UTF-8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --max_connections=1000
+      - --default-time-zone=+08:00
+    volumes:
+      # 数据持久化 —— 删除容器不会丢数据
+      - mysql_data:/var/lib/mysql
+      # 初始化 SQL —— 首次启动时自动执行
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pruoyi@123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ruoyi-redis
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:6379:6379"
+    command:
+      # 无密码 —— 局域网用,只允许内网访问
+      # 生产环境必须加: --requirepass yourpassword
+      - redis-server
+      - --bind
+      - "0.0.0.0"
+      - --protected-mode
+      - "no"
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - "256mb"
+      - --maxmemory-policy
+      - "allkeys-lru"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  mysql_data:
+  redis_data:
+
+# ===========================================
+# 网络提示:
+# Mac 的 IP 在 系统设置 → 网络 里能看到(类似 192.168.1.100)
+# Windows 这边连接字符串用 Mac 的 IP,例如:
+#   DATABASE_URL = mysql+aiomysql://root:ruoyi@123@192.168.1.100:3306/ruoyi_python
+#   REDIS_URL    = redis://192.168.1.100:6379/0
+# ===========================================
