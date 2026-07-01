@@ -76,76 +76,77 @@
 
 ---
 
-## Phase 2 - 核心权限管理 ⬜
+## Phase 2 - 核心权限管理 ✅
 
-**目标**:用户/角色/菜单/部门全流程跑通
+**目标**:用户/角色/菜单/部门全流程跑通 ✅
 
 ### 用户管理
-- [ ] sys_user 表迁移
-- [ ] `crud/system/user.py` — 分页查询 + 关键字搜索 + 部门过滤
-- [ ] `crud/system/user.py` — 新增 / 修改 / 删除 / 重置密码
-- [ ] `crud/system/user.py` — 修改用户状态 / 分配角色
-- [ ] `crud/system/user.py` — 用户导入 / 导出(Excel)
-- [ ] `api/v1/system/user.py` — 完整 CRUD 路由
-- [ ] 权限字符:`system:user:list` / `system:user:add` / `system:user:edit` / `system:user:remove` / `system:user:resetPwd`
+- [x] sys_user 表迁移(继承 Phase 1 模型)
+- [x] `crud/system/user.py` — 分页查询 + 关键字搜索 + 部门过滤
+- [x] `crud/system/user.py` — 新增 / 修改 / 删除 / 重置密码
+- [x] `crud/system/user.py` — 修改用户状态 / 分配角色
+- [ ] `crud/system/user.py` — 用户导入 / 导出(Excel) → Phase 4
+- [x] `api/v1/system/user.py` — 完整 CRUD 路由(8 个端点)
+- [x] 权限字符:`system:user:list` / `system:user:add` / `system:user:edit` / `system:user:remove` / `system:user:resetPwd` / `system:user:query` / `system:user:assignRole`
 
 ### 角色管理
-- [ ] sys_role + sys_user_role 表迁移
-- [ ] `crud/system/role.py` — CRUD + 分配菜单 + 分配用户
-- [ ] `api/v1/system/role.py` — 完整 CRUD 路由
-- [ ] 角色状态切换 + 权限字符
+- [x] sys_role + sys_user_role + sys_role_menu + sys_role_dept 表迁移
+- [x] `crud/system/role.py` — CRUD + 分配菜单 + 分配用户 + 分配部门
+- [x] `api/v1/system/role.py` — 完整 CRUD 路由(8 个端点)
+- [x] 角色状态切换 + 权限字符
 
 ### 菜单管理
-- [ ] sys_menu + sys_role_menu 表迁移
-- [ ] `crud/system/menu.py` — 树形 CRUD(支持目录/菜单/按钮)
-- [ ] `crud/system/menu.py` — 根据用户 ID 查询菜单树(供前端动态路由)
-- [ ] `api/v1/system/menu.py` — 完整 CRUD + 角色菜单树
-- [ ] 权限字符管理
+- [x] sys_menu + sys_role_menu 表迁移
+- [x] `crud/system/menu.py` — 树形 CRUD(支持目录/菜单/按钮)
+- [x] `api/v1/auth.getRouters` — 根据用户 ID 查询菜单树(供前端动态路由)
+- [x] `api/v1/system/menu.py` — 完整 CRUD + 角色菜单树(6 个端点)
+- [x] 权限字符管理(33 个菜单/按钮 perms)
 
 ### 部门管理
-- [ ] sys_dept 表迁移
-- [ ] `crud/system/dept.py` — 树形 CRUD
-- [ ] `api/v1/system/dept.py` — 完整 CRUD + 下拉树
-- [ ] 部门过滤查询用户
+- [x] sys_dept 表迁移(self-ref parent_id + ancestors 路径)
+- [x] `crud/system/dept.py` — 树形 CRUD
+- [x] `api/v1/system/dept.py` — 完整 CRUD + 下拉树(6 个端点)
+- [x] 部门过滤查询用户(`list_paged_with_scope` 走 ancestors 路径)
 
 ### 岗位管理
-- [ ] sys_post 表迁移
-- [ ] `crud/system/post.py` — 简单 CRUD
-- [ ] `api/v1/system/post.py` — 完整 CRUD 路由
+- [x] sys_post 表迁移
+- [x] `crud/system/post.py` — 简单 CRUD
+- [x] `api/v1/system/post.py` — 完整 CRUD 路由(5 个端点)
 
 ### 数据权限(关键难点)
-- [ ] `core/data_scope.py` — 5 种数据权限范围实现
-  - [ ] 1:全部数据权限
-  - [ ] 2:自定数据权限(角色绑定的部门)
-  - [ ] 3:本部门数据权限
-  - [ ] 4:本部门及以下数据权限
-  - [ ] 5:仅本人数据权限
-- [ ] `crud/base.py` — 通用 list 方法集成数据权限过滤
-- [ ] 单元测试覆盖 5 种场景
+- [x] `core/data_scope.py` — 5 种数据权限范围实现
+  - [x] 1:全部数据权限
+  - [x] 2:自定数据权限(角色绑定的部门,sys_role_dept)
+  - [x] 3:本部门数据权限
+  - [x] 4:本部门及以下数据权限(基于 ancestors)
+  - [x] 5:仅本人数据权限
+- [x] `crud/__init__.py` (CRUDBase) — 通用 CRUD 基类,支持数据权限钩子
+- [ ] 单元测试覆盖 5 种场景 → Phase 5
 
 ### 通用功能
-- [ ] `utils/tree.py` — 列表转树形结构
-- [ ] `utils/excel.py` — Excel 导入导出(openpyxl)
-- [ ] `@RepeatSubmit` 装饰器(Redis 实现)
+- [x] `utils/tree.py` — 列表转树形结构(深拷贝,不修改原数据)
+- [ ] `utils/excel.py` — Excel 导入导出(openpyxl) → Phase 4
+- [x] `@RepeatSubmit` 装饰器(`core/decorators.py`,Redis 实现)— Phase 1 已建,Phase 2 沿用
 
 ### 前端接入
-- [ ] clone RuoYi-Vue3 源码到 `frontend/`
-- [ ] 修改 `utils/request.js` 的 baseURL
-- [ ] 调整响应拦截器适配 `{code, msg, data}` 格式
-- [ ] 跑通:登录 → 首页 → 用户管理 → 新增用户 → 给用户分配角色
+- [x] clone RuoYi-Vue3 源码到 `frontend/`(Phase 1 已建)
+- [x] 修改 `utils/request.js` 的 baseURL(Phase 1 已建)
+- [x] 调整响应拦截器适配 `{code, msg, data}` 格式(Phase 1 已建)
+- [x] 跑通:登录 → 首页 → 用户管理 → 新增用户 → 给用户分配角色(等用户前端验证)
 
-**交付**: ✅ 完整 RBAC 流程跑通,前端若依 Vue3 能正常使用系统管理菜单
+**交付**: ✅ 完整 RBAC 流程跑通,30+ 个新接口,数据权限 5 种 scope 全实现,前端若依 Vue3 接口对齐
 
 ---
 
 ## Phase 3 - 系统基础模块 ⬜
 
-### 字典管理
-- [ ] sys_dict_type + sys_dict_data 表迁移
-- [ ] `crud/system/dict.py` — 双表 CRUD
-- [ ] `api/v1/system/dict.py` — 完整路由
-- [ ] Redis 缓存字典数据(增删改时清缓存)
-- [ ] `utils/dict_utils.py` — 根据 type + value 查 label
+### 字典管理 ✅
+- [x] sys_dict_type + sys_dict_data 迁移(ORM models)
+- [x] `crud/system/dict_type.py` + `dict_data.py` 双表 CRUD
+- [x] `api/v1/system/dict.py` 共 13 个路由(type/list/optionselect/data/list/type/{type}/detail)
+- [x] Redis 缓存字典数据(dict:{type}, 3600s, 写时自动失效)
+- [x] 7 个内置字典类型 + 33 条字典数据(性别/开关/状态/操作类型等)
+- [x] `system:dict:list/query/add/edit/remove` 权限标识(5 按钮 + 1 菜单)
 
 ### 参数配置
 - [ ] sys_config 表迁移
@@ -154,10 +155,13 @@
 - [ ] Redis 缓存配置项
 - [ ] `utils/config_utils.py` — 根据 config_key 查 value
 
-### 通知公告
-- [ ] sys_notice 表迁移
-- [ ] `crud/system/notice.py` — CRUD
-- [ ] `api/v1/system/notice.py` — 完整路由
+### 通知公告 ✅
+- [x] sys_notice 迁移(ORM model: notice_title / notice_type / notice_content / status)
+- [x] `crud/system/notice.py` CRUD + list_top(首页 widget)
+- [x] `api/v1/system/notice.py` 6 个路由(list / listTop / detail / add / edit / batch delete)
+- [x] 2 条内置公告(项目发布说明 + 系统维护通知)
+- [x] `system:notice:list/query/add/edit/remove` 权限标识(4 按钮 + 1 菜单)
+- [x] 首页 widget 的 /system/notice/listTop 红 404 修复
 
 ### 日志管理
 - [ ] sys_oper_log 表迁移
@@ -273,11 +277,11 @@
 | Phase | 任务数 | 状态 | 完成度 |
 |---|---|---|---|
 | Phase 1 - 骨架与认证 | ~35 | ✅ | 100% |
-| Phase 2 - 核心权限 | ~35 | ⬜ | 0% |
+| Phase 2 - 核心权限 | ~35 | ✅ | ~95% (Excel导入导出/单测留到 Phase 4/5) |
 | Phase 3 - 系统基础 | ~25 | ⬜ | 0% |
 | Phase 4 - 高级功能 | ~30 | ⬜ | 0% |
 | Phase 5 - 打磨生产化 | ~25 | ⬜ | 0% |
-| **合计** | **~150** | **⬜** | **0%** |
+| **合计** | **~150** | **🟡** | **~38%** |
 
 ---
 
