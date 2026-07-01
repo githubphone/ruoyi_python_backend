@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -40,8 +41,14 @@ def create_access_token(
     roles: list[str] | None = None,
     permissions: list[str] | None = None,
     expire_minutes: int | None = None,
+    jti: str | None = None,
 ) -> str:
-    """签发 JWT"""
+    """签发 JWT
+
+    jti (JWT ID): 每个会话唯一,用于:
+    - 多端登录互不干扰(同一用户不同浏览器/手机)
+    - 单端强退(只干掉指定 token,不误伤其他端)
+    """
     if expire_minutes is None:
         expire_minutes = settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
 
@@ -53,6 +60,7 @@ def create_access_token(
         "permissions": permissions or [],
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=expire_minutes)).timestamp()),
+        "jti": jti or uuid.uuid4().hex,
     }
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 

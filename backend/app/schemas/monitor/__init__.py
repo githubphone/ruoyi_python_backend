@@ -59,3 +59,27 @@ class LoginLogQuery(BaseModel):
     ipaddr: Optional[str] = None
     page_num: int = Field(default=1, ge=1)
     page_size: int = Field(default=10, ge=1, le=100)
+
+
+class OnlineUserOut(BaseModel):
+    """在线用户输出(强退列表项)"""
+
+    tokenId: str = Field(description="会话 token(强退时作为入参)")
+    user_id: Optional[int] = None
+    user_name: Optional[str] = ""
+    nick_name: Optional[str] = ""
+    dept_id: Optional[int] = None
+    ipaddr: Optional[str] = ""
+    login_location: Optional[str] = ""
+    browser: Optional[str] = ""
+    os: Optional[str] = ""
+    login_time: Optional[str] = None
+
+
+class OnlineUserQuery(BaseModel):
+    """在线用户查询条件"""
+
+    ipaddr: Optional[str] = None
+    user_name: Optional[str] = None
+    page_num: int = Field(default=1, ge=1)
+    page_size: int = Field(default=10, ge=1, le=200)

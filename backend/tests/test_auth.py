@@ -89,12 +89,12 @@ async def test_get_info_without_token(client):
 
 @pytest.mark.asyncio
 async def test_get_info_with_token(client, auth_headers):
-    """带 token 应该返回用户信息"""
+    """带 token 应该返回用户信息(注意:前端是 camelCase,匹配 RuoYi Vue3 store)"""
     r = await client.get(f"{API}/auth/getInfo", headers=auth_headers)
     body = r.json()
     assert body["code"] == 200
     user = body["data"]["user"]
-    assert user["user_name"] == "admin"
+    assert user["userName"] == "admin"
     assert "admin" in body["data"]["roles"]
 
 

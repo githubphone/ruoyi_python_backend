@@ -1,0 +1,36 @@
+"""ORM 模型(全部导入,确保 Base.metadata.create_all 能发现全部表)"""
+from app.models.system import (
+    SysConfig,
+    SysDept,
+    SysDictData,
+    SysDictType,
+    SysLoginLog,
+    SysMenu,
+    SysNotice,
+    SysOperLog,
+    SysPost,
+    SysRole,
+    SysRoleDept,
+    SysRoleMenu,
+    SysUser,
+    SysUserPost,
+    SysUserRole,
+)
+
+__all__ = [
+    "SysUser",
+    "SysRole",
+    "SysUserRole",
+    "SysRoleDept",
+    "SysMenu",
+    "SysRoleMenu",
+    "SysDept",
+    "SysPost",
+    "SysUserPost",
+    "SysOperLog",
+    "SysLoginLog",
+    "SysDictType",
+    "SysDictData",
+    "SysConfig",
+    "SysNotice",
+]

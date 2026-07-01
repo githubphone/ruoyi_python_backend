@@ -68,11 +68,9 @@ logs/
 uploads/
 media/
 
-# Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.env.local
-frontend/.env.*.local
+# Frontend - `frontend/` 整目录排除(它是 RuoYi-Vue3 上游 clone,自带 .git,独立管理)
+# 接入层适配(src/api/login.js / src/utils/request.js 等)若需追溯,走 frontend/ 自己的 git 历史
+frontend/
 
 # Dev runtime artifacts
 *.pid

@@ -65,8 +65,12 @@ async def db_session() -> AsyncIterator[AsyncSession]:
 
 
 async def init_db() -> None:
-    """启动时初始化:验证连接 + 创建表(开发用)"""
+    """启动时初始化:验证连接 + 创建表(开发用)+ 灌入种子数据"""
     from sqlalchemy import text
+
+    # 显式 import 全部模型,确保 Base.metadata 能发现所有表
+    from app import models  # noqa: F401
+    from app.scripts import seed  # 函数 seed.seed_data
 
     async with engine.begin() as conn:
         await conn.execute(text("SELECT 1"))
@@ -74,3 +78,5 @@ async def init_db() -> None:
         # 开发模式:自动建表(生产用 Alembic 迁移)
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+        # 灌入种子数据(幂等)
+        await seed.seed_data()
